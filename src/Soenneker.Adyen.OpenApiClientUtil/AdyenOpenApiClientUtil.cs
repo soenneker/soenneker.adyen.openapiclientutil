@@ -21,13 +21,14 @@ public sealed class AdyenOpenApiClientUtil : IAdyenOpenApiClientUtil
 
     public AdyenOpenApiClientUtil(IAdyenOpenApiHttpClient httpClientUtil, IConfiguration configuration)
     {
-        _client = new AsyncSingleton<AdyenOpenApiClient>(async token =>
+        _client = new AsyncSingleton<AdyenOpenApiClient>((httpClientUtil, configuration), static async (state, token) =>
         {
-            HttpClient httpClient = await httpClientUtil.Get(token).NoSync();
+            var (clientProvider, config) = ((IAdyenOpenApiHttpClient, IConfiguration))state;
+            HttpClient httpClient = await clientProvider.Get(token).NoSync();
 
-            var apiKey = configuration.GetStringStrict("Adyen:ApiKey");
-            string authHeaderName = configuration["Adyen:AuthHeaderName"] ?? "Authorization";
-            string authHeaderValueTemplate = configuration["Adyen:AuthHeaderValueTemplate"] ?? "Bearer {token}";
+            var apiKey = config.GetStringStrict("Adyen:ApiKey");
+            string authHeaderName = config["Adyen:AuthHeaderName"] ?? "Authorization";
+            string authHeaderValueTemplate = config["Adyen:AuthHeaderValueTemplate"] ?? "Bearer {token}";
             string authHeaderValue = authHeaderValueTemplate.Replace("{token}", apiKey, StringComparison.Ordinal);
 
             var requestAdapter = new HttpClientRequestAdapter(new GenericAuthenticationProvider(authHeaderName, authHeaderValue), httpClient: httpClient);
