@@ -28,8 +28,8 @@ public sealed class AdyenOpenApiClientUtil : IAdyenOpenApiClientUtil
 
             var apiKey = config.GetStringStrict("Adyen:ApiKey");
             string authHeaderName = config["Adyen:AuthHeaderName"] ?? "Authorization";
-            string authHeaderValueTemplate = config["Adyen:AuthHeaderValueTemplate"] ?? "Bearer {token}";
-            string authHeaderValue = authHeaderValueTemplate.Replace("{token}", apiKey, StringComparison.Ordinal);
+            string? template = config["Adyen:AuthHeaderValueTemplate"];
+            string authHeaderValue = template is null ? "Bearer " + apiKey : template.Replace("{token}", apiKey, StringComparison.Ordinal);
 
             var requestAdapter = new HttpClientRequestAdapter(new GenericAuthenticationProvider(authHeaderName, authHeaderValue), httpClient: httpClient);
 
