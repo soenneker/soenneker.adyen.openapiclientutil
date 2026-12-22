@@ -45,7 +45,7 @@
 
     <ItemGroup>
         <PackageReference Include="Soenneker.Kiota.GenericAuthenticationProvider" Version="11.0.71" />
-        <PackageReference Include="Soenneker.Adyen.HttpClients" Version="11.0.225" />
+        <PackageReference Include="Soenneker.Adyen.HttpClients" Version="11.0.226" />
         <PackageReference Include="Soenneker.Adyen.OpenApiClient" Version="11.0.133" />
     </ItemGroup>
 </Project>
